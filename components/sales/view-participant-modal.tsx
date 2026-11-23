@@ -246,8 +246,8 @@ function TicketQrDetails({
                               ? "Checked in (QR disabled)"
                               : "Check in ticket (QR disabled)"
                             : qr.is_scanned
-                            ? "Checked in (Scanned)"
-                            : "Check in ticket"
+                              ? "Checked in (Scanned)"
+                              : "Check in ticket"
                         }
                         onChange={(next) =>
                           onToggleScan(qr.allocation_id as number | string, next)
@@ -659,11 +659,10 @@ export function ViewParticipantModal({
           <div className="flex-1 overflow-y-auto p-6 flex flex-col gap-5">
             {feedback && (
               <div
-                className={`flex items-center gap-2.5 p-3 rounded-xl border text-xs font-medium ${
-                  feedback.type === "success"
-                    ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
-                    : "bg-red-500/10 border-red-500/30 text-red-700 dark:text-red-300"
-                }`}
+                className={`flex items-center gap-2.5 p-3 rounded-xl border text-xs font-medium ${feedback.type === "success"
+                  ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
+                  : "bg-red-500/10 border-red-500/30 text-red-700 dark:text-red-300"
+                  }`}
               >
                 {feedback.type === "success" ? (
                   <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -725,9 +724,9 @@ export function ViewParticipantModal({
                     value={<Badge variant={paymentStatusVariant}>{paymentStatusLabel}</Badge>}
                   />
                   {detail.row_refund_request_status ||
-                  detail.row_is_refund_init ||
-                  detail.row_is_refund_rejected ||
-                  detail.row_is_refund ? (
+                    detail.row_is_refund_init ||
+                    detail.row_is_refund_rejected ||
+                    detail.row_is_refund ? (
                     <DetailRow
                       label="Refund Status"
                       value={<Badge variant={refundMeta.variant}>{refundMeta.label}</Badge>}
@@ -848,8 +847,8 @@ export function ViewParticipantModal({
                                   ? "All tickets checked in (QR disabled)"
                                   : "Check in all tickets (QR disabled)"
                                 : commonScanned
-                                ? "All tickets checked in"
-                                : "Check in all tickets"
+                                  ? "All tickets checked in"
+                                  : "Check in all tickets"
                             }
                             onChange={(next) => updateCheckInStatus(next, undefined)}
                           />
