@@ -10,3 +10,4 @@ export const environment = {
 };
 
 export const base_url_new = environment.BASE_URL_UAT;
+// export const base_url_new = 'http://127.0.0.1:8000/api/v3/';

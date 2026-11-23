@@ -22,8 +22,9 @@ import {
   reSend,
   resendUpgradeConfirmation,
   setParticipantQrEnabled,
+  adminCheckInQr,
 } from "../../lib/services/dashboard";
-import { QrDisableControl } from "./qr-enable-switch";
+import { QrDisableControl, QrEnableSwitch } from "./qr-enable-switch";
 import { useDashboard } from "../../lib/context/dashboard-context";
 import { formatAmount } from "../../lib/utils";
 import {
@@ -113,11 +114,15 @@ function PersonBlock({
 function TicketQrDetails({
   qrTickets,
   updatingId,
+  scanUpdatingId,
   onToggleAssigned,
+  onToggleScan,
 }: {
   qrTickets: ParticipantQrTicket[];
   updatingId: number | string | null;
+  scanUpdatingId: number | string | null;
   onToggleAssigned: (allocationId: number | string, enabled: boolean, reason?: string) => void;
+  onToggleScan: (allocationId: number | string, scanned: boolean) => void;
 }) {
   const [copiedLink, setCopiedLink] = useState<string | null>(null);
 
@@ -219,16 +224,37 @@ function TicketQrDetails({
                   </button>
                 </div>
                 {qr.allocation_id != null ? (
-                  <QrDisableControl
-                    enabled={qr.is_qr_enabled !== false}
-                    reason={qr.qr_disable_reason}
-                    busy={updatingId === qr.allocation_id}
-                    enabledLabel="Enabled"
-                    disabledLabel="Disabled"
-                    onSave={(next, disableReason) =>
-                      onToggleAssigned(qr.allocation_id as number | string, next, disableReason)
-                    }
-                  />
+                  <div className="flex flex-col gap-2 pt-1 border-t border-zinc-100 dark:border-zinc-800/80">
+                    <QrDisableControl
+                      enabled={qr.is_qr_enabled !== false}
+                      reason={qr.qr_disable_reason}
+                      busy={updatingId === qr.allocation_id}
+                      enabledLabel="QR link enabled"
+                      disabledLabel="QR link disabled"
+                      onSave={(next, disableReason) =>
+                        onToggleAssigned(qr.allocation_id as number | string, next, disableReason)
+                      }
+                    />
+                    <div className="border-t border-zinc-100 dark:border-zinc-800/60 pt-1.5">
+                      <QrEnableSwitch
+                        enabled={Boolean(qr.is_scanned)}
+                        disabled={qr.is_qr_enabled === false}
+                        busy={scanUpdatingId === qr.allocation_id}
+                        label={
+                          qr.is_qr_enabled === false
+                            ? qr.is_scanned
+                              ? "Checked in (QR disabled)"
+                              : "Check in ticket (QR disabled)"
+                            : qr.is_scanned
+                            ? "Checked in (Scanned)"
+                            : "Check in ticket"
+                        }
+                        onChange={(next) =>
+                          onToggleScan(qr.allocation_id as number | string, next)
+                        }
+                      />
+                    </div>
+                  </div>
                 ) : null}
               </div>
             ) : null}
@@ -520,12 +546,61 @@ export function ViewParticipantModal({
     }
   };
 
+  const [scanUpdatingId, setScanUpdatingId] = useState<number | string | null>(null);
+
+  const updateCheckInStatus = async (
+    scanned: boolean,
+    allocationId?: number | string,
+  ) => {
+    if (!eventId || !transactionReference) return;
+    setScanUpdatingId(allocationId ?? "all");
+    setFeedback(null);
+    try {
+      await adminCheckInQr({
+        event_id: eventId,
+        transaction_id: transactionReference,
+        is_scanned: scanned,
+        allocation_id: allocationId,
+      });
+      setDetail((prev) => {
+        if (!prev?.tickets) return prev;
+        return {
+          ...prev,
+          tickets: prev.tickets.map((ticket) => ({
+            ...ticket,
+            qr_tickets: (ticket.qr_tickets || []).map((qr) => {
+              if (allocationId != null) {
+                return qr.allocation_id === allocationId
+                  ? { ...qr, is_scanned: scanned }
+                  : qr;
+              }
+              return qr.was_transferred
+                ? qr
+                : { ...qr, is_scanned: scanned };
+            }),
+          })),
+        };
+      });
+      onActionSuccess?.();
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        message: getErrorMessage(err, "Could not update check-in status."),
+      });
+    } finally {
+      setScanUpdatingId(null);
+    }
+  };
+
   const ticketsList = Array.isArray(detail?.tickets) ? detail.tickets : [];
   const unassignedQrTickets = ticketsList.flatMap((ticket) =>
     (ticket.qr_tickets || []).filter((qr) => !qr.was_transferred),
   );
   const commonQrEnabled = unassignedQrTickets.every((qr) => qr.is_qr_enabled !== false);
   const commonDisableReason = unassignedQrTickets.find((qr) => qr.qr_disable_reason)?.qr_disable_reason;
+  const commonScanned =
+    unassignedQrTickets.length > 0 &&
+    unassignedQrTickets.every((qr) => qr.is_scanned);
   const totalTicketCount = ticketsList.reduce(
     (sum, t) => sum + (Number(t?.count) || 0),
     0
@@ -753,7 +828,7 @@ export function ViewParticipantModal({
                       </h3>
                     </div>
                     {unassignedQrTickets.length > 0 ? (
-                      <div className="min-w-[220px]">
+                      <div className="flex flex-col gap-2 min-w-[220px]">
                         <QrDisableControl
                           enabled={commonQrEnabled}
                           reason={commonDisableReason}
@@ -762,6 +837,23 @@ export function ViewParticipantModal({
                           disabledLabel="All QR links disabled"
                           onSave={(next, disableReason) => updateQrEnabled(next, undefined, disableReason)}
                         />
+                        <div className="border-t border-zinc-200/80 dark:border-zinc-800 pt-1.5">
+                          <QrEnableSwitch
+                            enabled={commonScanned}
+                            disabled={!commonQrEnabled}
+                            busy={scanUpdatingId === "all"}
+                            label={
+                              !commonQrEnabled
+                                ? commonScanned
+                                  ? "All tickets checked in (QR disabled)"
+                                  : "Check in all tickets (QR disabled)"
+                                : commonScanned
+                                ? "All tickets checked in"
+                                : "Check in all tickets"
+                            }
+                            onChange={(next) => updateCheckInStatus(next, undefined)}
+                          />
+                        </div>
                       </div>
                     ) : null}
                   </div>
@@ -849,8 +941,12 @@ export function ViewParticipantModal({
                                         <TicketQrDetails
                                           qrTickets={qrTickets}
                                           updatingId={qrUpdatingId === "all" ? null : qrUpdatingId}
+                                          scanUpdatingId={scanUpdatingId === "all" ? null : scanUpdatingId}
                                           onToggleAssigned={(allocationId, enabled, reason) =>
                                             updateQrEnabled(enabled, allocationId, reason)
+                                          }
+                                          onToggleScan={(allocationId, scanned) =>
+                                            updateCheckInStatus(scanned, allocationId)
                                           }
                                         />
                                       </div>

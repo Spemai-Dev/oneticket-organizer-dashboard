@@ -83,6 +83,21 @@ export interface EventParticipantDetailParams {
   transaction_id: string;
 }
 
+export interface AdminCheckInQrPayload {
+  event_id: string;
+  transaction_id: string;
+  is_scanned: boolean;
+  allocation_id?: number | string;
+}
+
+export interface SetParticipantQrEnabledPayload {
+  event_id: string;
+  transaction_id: string;
+  is_qr_enabled: boolean;
+  allocation_id?: number | string;
+  qr_disable_reason?: string;
+}
+
 export interface ParticipantQrTicket {
   allocation_id?: number | string;
   qr_link?: string | null;

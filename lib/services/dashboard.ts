@@ -19,6 +19,8 @@ import {
   RefundRequestPayload,
   NotifyListParams,
   ListDashboardNotifiesParams,
+  AdminCheckInQrPayload,
+  SetParticipantQrEnabledPayload,
 } from "../../types/api";
 
 // -------------------------------------------------------------
@@ -250,14 +252,32 @@ export const previewTicketCancellation = async (
  * Ticket Cancellation Confirm
  * Endpoint: POST /api/v3/organization/dashboard/ticket-cancellation/confirm/?onepay_transaction_id=...&customer_email=...
  */
-export const setParticipantQrEnabled = async (body: {
-  event_id: string;
-  transaction_id: string;
-  is_qr_enabled: boolean;
-  allocation_id?: number | string;
-  qr_disable_reason?: string;
-}) => {
+export const setParticipantQrEnabled = async (body: SetParticipantQrEnabledPayload) => {
   return await auth_add("organization/dashboard/event-participant-qr/", body);
+};
+
+/**
+ * Admin Check-In QR (Change boolean is_scanned)
+ * Endpoint: POST /api/v3/organization/dashboard/event-participant-qr/
+ * Scenarios:
+ * 1. Unassigned ("was_transferred": false): { event_id, transaction_id, is_scanned }
+ * 2. Assigned ("was_transferred": true): { allocation_id, event_id, transaction_id, is_scanned }
+ */
+export const adminCheckInQr = async (body: AdminCheckInQrPayload) => {
+  const payload: {
+    event_id: string;
+    transaction_id: string;
+    is_scanned: boolean;
+    allocation_id?: number | string;
+  } = {
+    event_id: body.event_id,
+    transaction_id: body.transaction_id,
+    is_scanned: body.is_scanned,
+  };
+  if (body.allocation_id !== undefined && body.allocation_id !== null && body.allocation_id !== "") {
+    payload.allocation_id = body.allocation_id;
+  }
+  return await auth_add("organization/dashboard/event-participant-qr/", payload);
 };
 
 export const confirmTicketCancellation = async (
