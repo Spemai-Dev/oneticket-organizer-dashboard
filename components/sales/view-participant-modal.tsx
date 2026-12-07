@@ -34,7 +34,7 @@ import {
 } from "../../lib/utils/participant-helpers";
 import { Badge } from "../ui/badge";
 import { TicketUpgradeModal } from "./ticket-upgrade-modal";
-import { TicketCancellationModal } from "./ticket-cancellation-modal";
+// import { TicketCancellationModal } from "./ticket-cancellation-modal";
 import {
   ParticipantDetailData,
   ParticipantQrTicket,
@@ -271,7 +271,7 @@ export function ViewParticipantModal({
   const [copiedTx, setCopiedTx] = useState(false);
 
   const [upgradeTicket, setUpgradeTicket] = useState<ParticipantTicketItem | null>(null);
-  const [cancelTicket, setCancelTicket] = useState<ParticipantTicketItem | null>(null);
+  // const [cancelTicket, setCancelTicket] = useState<ParticipantTicketItem | null>(null);
   const [qrUpdatingId, setQrUpdatingId] = useState<number | string | "all" | null>(null);
 
   const fetchDetailPayload = useCallback(async (): Promise<{
@@ -836,14 +836,14 @@ export function ViewParticipantModal({
                                             <span />
                                           )}
 
-                                          <button
+                                          {/* <button
                                             type="button"
                                             onClick={() => setCancelTicket(ticket)}
                                             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30 text-[11px] font-bold transition-colors cursor-pointer"
                                           >
                                             <AlertTriangle className="h-3 w-3" />
                                             <span>Cancel Ticket</span>
-                                          </button>
+                                          </button> */}
                                         </div>
 
                                         <TicketQrDetails
@@ -1019,8 +1019,7 @@ export function ViewParticipantModal({
         defaultCustomerEmail={detail?.customer_email || ""}
       />
 
-      {/* Integrated Ticket Cancellation Modal */}
-      <TicketCancellationModal
+      {/* <TicketCancellationModal
         isOpen={Boolean(cancelTicket)}
         onClose={() => setCancelTicket(null)}
         ticket={cancelTicket}
@@ -1028,7 +1027,7 @@ export function ViewParticipantModal({
         onSuccess={handleTicketMutationSuccess}
         defaultTransactionId={detail?.onepay_transaction_id || transactionReference || ""}
         defaultCustomerEmail={detail?.customer_email || ""}
-      />
+      /> */}
     </>
   );
 }

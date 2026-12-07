@@ -8,7 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ArrowUpRight,
-  AlertTriangle,
+  // AlertTriangle,
   Send,
   RotateCcw,
   Eye,
@@ -22,7 +22,7 @@ import { getRefundStatusMeta } from "../../lib/utils/participant-helpers";
 import { Badge } from "../ui/badge";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { TicketUpgradeModal } from "./ticket-upgrade-modal";
-import { TicketCancellationModal } from "./ticket-cancellation-modal";
+// import { TicketCancellationModal } from "./ticket-cancellation-modal";
 import { ResendConfirmationModal } from "./resend-confirmation-modal";
 import { RefundRequestModal } from "./refund-request-modal";
 import { ViewParticipantModal } from "./view-participant-modal";
@@ -472,13 +472,13 @@ export function SalesDataTable() {
                                 <ArrowUpRight className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
                                 <span>Upgrade Ticket</span>
                               </DropdownMenu.Item>
-                              <DropdownMenu.Item
+                              {/* <DropdownMenu.Item
                                 onClick={() => handleOpenAction(p, "cancel")}
                                 className="flex cursor-pointer items-center gap-2 rounded-lg px-3.5 py-2 text-zinc-700 outline-none transition-colors hover:bg-zinc-100 hover:text-red-600 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-red-400"
                               >
                                 <AlertTriangle className="h-3.5 w-3.5 text-red-500 shrink-0" />
                                 <span>Cancel Ticket</span>
-                              </DropdownMenu.Item>
+                              </DropdownMenu.Item> */}
                               <DropdownMenu.Item
                                 onClick={() => handleOpenAction(p, "resend")}
                                 className="flex cursor-pointer items-center gap-2 rounded-lg px-3.5 py-2 text-zinc-700 outline-none transition-colors hover:bg-zinc-100 hover:text-blue-600 dark:text-zinc-300 dark:hover:bg-zinc-800 dark:hover:text-blue-400"
@@ -636,14 +636,14 @@ export function SalesDataTable() {
         defaultCustomerEmail={targetOrderContext?.attendeeEmail || ""}
       />
 
-      <TicketCancellationModal
+      {/* <TicketCancellationModal
         isOpen={activeModal === "cancel"}
         onClose={() => setActiveModal(null)}
         order={targetOrderContext}
         onSuccess={() => fetchParticipants({ page: currentPage })}
         defaultTransactionId={targetOrderContext?.transactionId || ""}
         defaultCustomerEmail={targetOrderContext?.attendeeEmail || ""}
-      />
+      /> */}
 
       {activeModal === "resend" && (
         <ResendConfirmationModal
